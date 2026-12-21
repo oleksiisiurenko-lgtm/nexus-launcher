@@ -1,0 +1,29 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip nexus-visual-2.2.1.zip -d mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.2.0
+      - run: gradle -p mod build
+      - run: |
+          mkdir app
+          javac -encoding UTF-8 -d cls mod/launcher/NexusLauncher.java
+          cp mod/build/libs/nexus-visual-3.0.0.jar cls/nexus.jar
+          jar --create --file app/launcher.jar --main-class NexusLauncher -C cls .
+          jpackage --type app-image --name NexusLauncher --input app --main-jar launcher.jar --dest out --add-modules java.se,jdk.unsupported,jdk.zipfs,jdk.crypto.ec,jdk.management --jlink-options "--strip-debug --no-man-pages --no-header-files"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NexusLauncher
+          path: out
