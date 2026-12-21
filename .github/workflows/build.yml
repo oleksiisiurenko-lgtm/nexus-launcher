@@ -8,7 +8,7 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-      - run: unzip nexus-visual-2.2.1.zip -d mod
+      - run: 7z x nexus-visual-2.2.1.zip -omod
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
